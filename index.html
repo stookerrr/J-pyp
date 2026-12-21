@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d91">
+<title>Rpyp — JEE Main PYQ Test Platform</title>
+<link rel="stylesheet" href="styles.css?v=1.2.0">
+</head>
+<body>
+<header id="topbar" class="topbar">
+  <div class="tb-left">
+    <div class="logo">Rpyp<span>JEE Main PYQ</span></div>
+    <div class="tb-title">Test Platform</div>
+  </div>
+  <div class="tb-right">
+    <span id="examIdentity" class="exam-identity" hidden></span>
+    <span id="timer" class="timer" hidden>03:00:00</span>
+  </div>
+</header>
+
+<main id="app"></main>
+
+<footer id="footer" class="footer">
+  <span id="buildStamp">Build v1.2.0</span>
+  <span class="dot">·</span>
+  <span id="bankInfo">Question bank</span>
+</footer>
+
+<div id="modalRoot"></div>
+<div id="zoomRoot"></div>
+
+<script>
+  /* Point this at a different URL only if the AI Worker is deployed separately
+     from the site, e.g. 'https://rpyp-ai.<you>.workers.dev/api/ai'. */
+  window.RPYP_CONFIG = { aiEndpoint: 'api/ai' };
+</script>
+<script src="data/papers.js?v=1.2.0"></script>
+<script src="app.js?v=1.2.0"></script>
+</body>
+</html>

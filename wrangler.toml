@@ -1,0 +1,16 @@
+# Rpyp — Cloudflare Worker configuration
+# Deploy:  npx wrangler deploy
+# Secret:  npx wrangler secret put GEMINI_API_KEY
+
+name = "rpyp"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+# The static site (index.html, app.js, data/, img/) is served by the Worker.
+[assets]
+directory = "."
+binding = "ASSETS"
+
+[vars]
+# Change the model here if you want a different Gemini model.
+GEMINI_MODEL = "gemini-3.8-flash"

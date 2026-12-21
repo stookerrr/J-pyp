@@ -1,4 +1,4 @@
-# JEE Main PYQ Test Platform
+# Rpyp — JEE Main PYQ Test Platform
 
 A personal, offline-first test platform built from 18 real JEE Main papers (2024 and 2025).
 Every test is one complete original examination paper with its official answer key.
@@ -46,6 +46,48 @@ Question text is stored as high-resolution renders of the original paper (220 dp
 equations in these PDFs are vector drawings, not extractable text. This keeps every formula,
 diagram, table and chemical structure exactly as printed. Text is therefore not selectable.
 
+**Subject order:** NTA does not keep one order across shifts. Every 2024 paper runs
+Physics → Chemistry → Mathematics; every 2025 paper here runs Mathematics → Physics → Chemistry.
+The order is stored per paper in `data/papers.js` (`subjects[].from/to`, `subjectOrder`).
+
+**Reading size:** each question is drawn at one scale for the stem and its options, with A− / A+
+zoom (remembered between questions) and an **Enlarge** viewer. On narrow screens the zoom is
+raised automatically so the text stays legible; long lines then scroll sideways.
+
+## AI coach (Gemini)
+
+The app ships with a Cloudflare Worker (`worker.js`) that proxies every AI request to Google
+Gemini. The key never reaches the browser.
+
+**Deploy as a Worker (recommended — serves the site and the API together):**
+
+```
+npm i -g wrangler
+wrangler login
+cd <this folder>
+wrangler secret put GEMINI_API_KEY     # paste your key when prompted
+wrangler deploy
+```
+
+`wrangler.toml` already points at `worker.js` and serves this folder as static assets, so the
+same URL serves `index.html` and `/api/ai`. The model defaults to `gemini-3.8-flash`; change
+`GEMINI_MODEL` in `wrangler.toml` if you prefer another.
+
+**If your site is hosted statically** (Pages, or a Worker with no script), deploy `worker.js`
+as its own Worker and point the app at it in `index.html`:
+
+```html
+<script>window.RPYP_CONFIG = { aiEndpoint: 'https://<your-worker>.workers.dev/api/ai' };</script>
+```
+
+The Worker allows cross-origin POSTs, so a separate static host can call it.
+
+What the AI does: performance analysis of an attempt, comparison of repeated attempts, and a
+per-question explanation in the review screen. It is given only the numbers of the attempt (or,
+for an explanation, that one question's images). It cannot change your score or the answer key.
+Results are cached per attempt, so the same analysis is not paid for twice. If Gemini is
+unavailable, the result screen still works and the AI card shows the error.
+
 ## Your data
 
 Attempts are stored in your browser on that device (IndexedDB, falling back to localStorage).
@@ -56,6 +98,12 @@ They survive refresh, closing the browser and adding papers later.
 - **Export data / Import backup** (History screen) moves your attempts between devices.
 
 Clearing site data / browser storage will delete your attempts — export a backup first.
+
+## Test integrity
+
+- Pressing the browser back button during a test asks before leaving, every time.
+- Reloading asks **Resume test / Discard**; the timer keeps running from the original start.
+- Submitting always shows the answered / unanswered / marked counts first.
 
 ## Fresh-test rule
 
@@ -83,4 +131,4 @@ never change. Bump the `?v=` query on the CSS/JS links and the build stamp when 
 - Marks per question are 4 / −1 / 0 as printed in the papers.
 - The faint "mathongo" watermark visible in some question images comes from the source PDFs.
 
-Build 1.0.1 · 2026-12-21
+Build 1.2.0 · 2026-12-21
